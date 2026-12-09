@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-09",
+    "pct_above_10ema": 47.81,
+    "pct_above_21ema": 47.17,
+    "pct_above_50ema": 43.39,
+    "pct_above_200ema": 41.44,
+    "pct_above_10sma": 49.86,
+    "pct_above_21sma": 45.12,
+    "pct_above_50sma": 46.91,
+    "pct_above_200sma": 45.08,
+    "pct_4up": 3.57,
+    "pct_4down": 2.0,
+    "mbi_ratio": 179,
+    "mbi_uncapped": false,
+    "new_highs": 116,
+    "new_lows": 94,
+    "net_new_highs": 22
+  },
+  {
     "date": "2026-12-08",
     "pct_above_10ema": 50.69,
     "pct_above_21ema": 48.08,
@@ -4660,23 +4678,5 @@
     "new_highs": 66,
     "new_lows": 417,
     "net_new_highs": -351
-  },
-  {
-    "date": "2025-12-03",
-    "pct_above_10ema": 24.22,
-    "pct_above_21ema": 24.79,
-    "pct_above_50ema": 29.37,
-    "pct_above_200ema": null,
-    "pct_above_10sma": 27.7,
-    "pct_above_21sma": 25.45,
-    "pct_above_50sma": 30.3,
-    "pct_above_200sma": null,
-    "pct_4up": 0.96,
-    "pct_4down": 2.84,
-    "mbi_ratio": 34,
-    "mbi_uncapped": false,
-    "new_highs": 56,
-    "new_lows": 482,
-    "net_new_highs": -426
   }
 ]
