@@ -5,11 +5,11 @@
       "n_stocks_total": 219,
       "breadth": {
         "available": true,
-        "pct_above_10ma": 39.3,
-        "pct_above_10ma_week_ago": 43.2,
-        "breadth_rising": false,
+        "pct_above_10ma": 44.8,
+        "pct_above_10ma_week_ago": 38.3,
+        "breadth_rising": true,
         "pct_above_21ma": 47.5,
-        "pct_above_21ma_week_ago": 47.0,
+        "pct_above_21ma_week_ago": 43.2,
         "breadth_21_rising": true,
         "overheated": false,
         "n_stocks": 183,
@@ -17,19 +17,83 @@
       }
     },
     {
-      "sector": "Diversified",
-      "n_stocks_total": 7,
+      "sector": "Capital Goods",
+      "n_stocks_total": 546,
       "breadth": {
         "available": true,
-        "pct_above_10ma": 28.6,
-        "pct_above_10ma_week_ago": 57.1,
-        "breadth_rising": false,
-        "pct_above_21ma": 28.6,
-        "pct_above_21ma_week_ago": 57.1,
+        "pct_above_10ma": 30.6,
+        "pct_above_10ma_week_ago": 28.4,
+        "breadth_rising": true,
+        "pct_above_21ma": 29.6,
+        "pct_above_21ma_week_ago": 34.2,
         "breadth_21_rising": false,
         "overheated": false,
-        "n_stocks": 7,
-        "low_sample": true
+        "n_stocks": 412,
+        "low_sample": false
+      }
+    },
+    {
+      "sector": "Automobile and Auto Components",
+      "n_stocks_total": 151,
+      "breadth": {
+        "available": true,
+        "pct_above_10ma": 29.9,
+        "pct_above_10ma_week_ago": 41.7,
+        "breadth_rising": false,
+        "pct_above_21ma": 32.3,
+        "pct_above_21ma_week_ago": 40.2,
+        "breadth_21_rising": false,
+        "overheated": false,
+        "n_stocks": 127,
+        "low_sample": false
+      }
+    },
+    {
+      "sector": "Chemicals",
+      "n_stocks_total": 213,
+      "breadth": {
+        "available": true,
+        "pct_above_10ma": 29.5,
+        "pct_above_10ma_week_ago": 23.0,
+        "breadth_rising": true,
+        "pct_above_21ma": 29.0,
+        "pct_above_21ma_week_ago": 27.9,
+        "breadth_21_rising": true,
+        "overheated": false,
+        "n_stocks": 183,
+        "low_sample": false
+      }
+    },
+    {
+      "sector": "Metals & Mining",
+      "n_stocks_total": 70,
+      "breadth": {
+        "available": true,
+        "pct_above_10ma": 29.0,
+        "pct_above_10ma_week_ago": 22.6,
+        "breadth_rising": true,
+        "pct_above_21ma": 21.0,
+        "pct_above_21ma_week_ago": 21.0,
+        "breadth_21_rising": false,
+        "overheated": false,
+        "n_stocks": 62,
+        "low_sample": false
+      }
+    },
+    {
+      "sector": "Construction",
+      "n_stocks_total": 130,
+      "breadth": {
+        "available": true,
+        "pct_above_10ma": 26.3,
+        "pct_above_10ma_week_ago": 21.1,
+        "breadth_rising": true,
+        "pct_above_21ma": 22.1,
+        "pct_above_21ma_week_ago": 23.2,
+        "breadth_21_rising": false,
+        "overheated": false,
+        "n_stocks": 95,
+        "low_sample": false
       }
     },
     {
@@ -37,8 +101,8 @@
       "n_stocks_total": 107,
       "breadth": {
         "available": true,
-        "pct_above_10ma": 25.3,
-        "pct_above_10ma_week_ago": 32.6,
+        "pct_above_10ma": 26.3,
+        "pct_above_10ma_week_ago": 29.5,
         "breadth_rising": false,
         "pct_above_21ma": 21.1,
         "pct_above_21ma_week_ago": 29.5,
@@ -53,30 +117,14 @@
       "n_stocks_total": 190,
       "breadth": {
         "available": true,
-        "pct_above_10ma": 24.5,
-        "pct_above_10ma_week_ago": 35.5,
+        "pct_above_10ma": 25.8,
+        "pct_above_10ma_week_ago": 27.7,
         "breadth_rising": false,
         "pct_above_21ma": 25.8,
-        "pct_above_21ma_week_ago": 31.0,
+        "pct_above_21ma_week_ago": 27.1,
         "breadth_21_rising": false,
         "overheated": false,
         "n_stocks": 155,
-        "low_sample": false
-      }
-    },
-    {
-      "sector": "Capital Goods",
-      "n_stocks_total": 546,
-      "breadth": {
-        "available": true,
-        "pct_above_10ma": 23.5,
-        "pct_above_10ma_week_ago": 30.8,
-        "breadth_rising": false,
-        "pct_above_21ma": 27.4,
-        "pct_above_21ma_week_ago": 36.7,
-        "breadth_21_rising": false,
-        "overheated": false,
-        "n_stocks": 412,
         "low_sample": false
       }
     },
@@ -85,30 +133,110 @@
       "n_stocks_total": 39,
       "breadth": {
         "available": true,
-        "pct_above_10ma": 22.9,
-        "pct_above_10ma_week_ago": 22.9,
-        "breadth_rising": false,
-        "pct_above_21ma": 14.3,
-        "pct_above_21ma_week_ago": 17.1,
-        "breadth_21_rising": false,
+        "pct_above_10ma": 25.7,
+        "pct_above_10ma_week_ago": 17.1,
+        "breadth_rising": true,
+        "pct_above_21ma": 17.1,
+        "pct_above_21ma_week_ago": 14.3,
+        "breadth_21_rising": true,
         "overheated": false,
         "n_stocks": 35,
         "low_sample": false
       }
     },
     {
-      "sector": "Metals & Mining",
-      "n_stocks_total": 70,
+      "sector": "Utilities",
+      "n_stocks_total": 21,
       "breadth": {
         "available": true,
-        "pct_above_10ma": 22.6,
-        "pct_above_10ma_week_ago": 25.8,
+        "pct_above_10ma": 25.0,
+        "pct_above_10ma_week_ago": 0.0,
+        "breadth_rising": true,
+        "pct_above_21ma": 16.7,
+        "pct_above_21ma_week_ago": 8.3,
+        "breadth_21_rising": true,
+        "overheated": false,
+        "n_stocks": 12,
+        "low_sample": false
+      }
+    },
+    {
+      "sector": "Consumer Services",
+      "n_stocks_total": 166,
+      "breadth": {
+        "available": true,
+        "pct_above_10ma": 24.8,
+        "pct_above_10ma_week_ago": 26.3,
         "breadth_rising": false,
-        "pct_above_21ma": 19.4,
-        "pct_above_21ma_week_ago": 19.4,
+        "pct_above_21ma": 24.1,
+        "pct_above_21ma_week_ago": 35.0,
         "breadth_21_rising": false,
         "overheated": false,
-        "n_stocks": 62,
+        "n_stocks": 137,
+        "low_sample": false
+      }
+    },
+    {
+      "sector": "Oil, Gas & Consumable Fuels",
+      "n_stocks_total": 50,
+      "breadth": {
+        "available": true,
+        "pct_above_10ma": 24.4,
+        "pct_above_10ma_week_ago": 22.2,
+        "breadth_rising": true,
+        "pct_above_21ma": 20.0,
+        "pct_above_21ma_week_ago": 22.2,
+        "breadth_21_rising": false,
+        "overheated": false,
+        "n_stocks": 45,
+        "low_sample": false
+      }
+    },
+    {
+      "sector": "Forest Materials",
+      "n_stocks_total": 30,
+      "breadth": {
+        "available": true,
+        "pct_above_10ma": 23.1,
+        "pct_above_10ma_week_ago": 15.4,
+        "breadth_rising": true,
+        "pct_above_21ma": 15.4,
+        "pct_above_21ma_week_ago": 11.5,
+        "breadth_21_rising": true,
+        "overheated": false,
+        "n_stocks": 26,
+        "low_sample": false
+      }
+    },
+    {
+      "sector": "Fast Moving Consumer Goods",
+      "n_stocks_total": 219,
+      "breadth": {
+        "available": true,
+        "pct_above_10ma": 22.9,
+        "pct_above_10ma_week_ago": 24.6,
+        "breadth_rising": false,
+        "pct_above_21ma": 25.1,
+        "pct_above_21ma_week_ago": 33.0,
+        "breadth_21_rising": false,
+        "overheated": false,
+        "n_stocks": 179,
+        "low_sample": false
+      }
+    },
+    {
+      "sector": "Media, Entertainment & Publication",
+      "n_stocks_total": 82,
+      "breadth": {
+        "available": true,
+        "pct_above_10ma": 22.8,
+        "pct_above_10ma_week_ago": 29.8,
+        "breadth_rising": false,
+        "pct_above_21ma": 19.3,
+        "pct_above_21ma_week_ago": 26.3,
+        "breadth_21_rising": false,
+        "overheated": false,
+        "n_stocks": 57,
         "low_sample": false
       }
     },
@@ -117,11 +245,11 @@
       "n_stocks_total": 226,
       "breadth": {
         "available": true,
-        "pct_above_10ma": 21.4,
-        "pct_above_10ma_week_ago": 21.4,
-        "breadth_rising": false,
-        "pct_above_21ma": 19.3,
-        "pct_above_21ma_week_ago": 25.5,
+        "pct_above_10ma": 22.1,
+        "pct_above_10ma_week_ago": 20.0,
+        "breadth_rising": true,
+        "pct_above_21ma": 18.6,
+        "pct_above_21ma_week_ago": 19.3,
         "breadth_21_rising": false,
         "overheated": false,
         "n_stocks": 145,
@@ -134,10 +262,10 @@
       "breadth": {
         "available": true,
         "pct_above_10ma": 21.3,
-        "pct_above_10ma_week_ago": 35.5,
+        "pct_above_10ma_week_ago": 27.7,
         "breadth_rising": false,
         "pct_above_21ma": 24.8,
-        "pct_above_21ma_week_ago": 38.3,
+        "pct_above_21ma_week_ago": 35.5,
         "breadth_21_rising": false,
         "overheated": false,
         "n_stocks": 141,
@@ -145,98 +273,34 @@
       }
     },
     {
-      "sector": "Automobile and Auto Components",
-      "n_stocks_total": 151,
+      "sector": "Financial Services",
+      "n_stocks_total": 305,
       "breadth": {
         "available": true,
-        "pct_above_10ma": 19.7,
-        "pct_above_10ma_week_ago": 48.8,
+        "pct_above_10ma": 21.0,
+        "pct_above_10ma_week_ago": 21.0,
         "breadth_rising": false,
-        "pct_above_21ma": 23.6,
-        "pct_above_21ma_week_ago": 46.5,
+        "pct_above_21ma": 17.3,
+        "pct_above_21ma_week_ago": 23.1,
         "breadth_21_rising": false,
         "overheated": false,
-        "n_stocks": 127,
+        "n_stocks": 295,
         "low_sample": false
       }
     },
     {
-      "sector": "Consumer Services",
-      "n_stocks_total": 166,
+      "sector": "Textiles",
+      "n_stocks_total": 177,
       "breadth": {
         "available": true,
-        "pct_above_10ma": 19.0,
-        "pct_above_10ma_week_ago": 33.6,
+        "pct_above_10ma": 19.3,
+        "pct_above_10ma_week_ago": 34.0,
         "breadth_rising": false,
-        "pct_above_21ma": 20.4,
-        "pct_above_21ma_week_ago": 39.4,
+        "pct_above_21ma": 24.7,
+        "pct_above_21ma_week_ago": 39.3,
         "breadth_21_rising": false,
         "overheated": false,
-        "n_stocks": 137,
-        "low_sample": false
-      }
-    },
-    {
-      "sector": "Chemicals",
-      "n_stocks_total": 213,
-      "breadth": {
-        "available": true,
-        "pct_above_10ma": 18.6,
-        "pct_above_10ma_week_ago": 27.9,
-        "breadth_rising": false,
-        "pct_above_21ma": 22.4,
-        "pct_above_21ma_week_ago": 32.2,
-        "breadth_21_rising": false,
-        "overheated": false,
-        "n_stocks": 183,
-        "low_sample": false
-      }
-    },
-    {
-      "sector": "Fast Moving Consumer Goods",
-      "n_stocks_total": 219,
-      "breadth": {
-        "available": true,
-        "pct_above_10ma": 17.9,
-        "pct_above_10ma_week_ago": 28.5,
-        "breadth_rising": false,
-        "pct_above_21ma": 22.3,
-        "pct_above_21ma_week_ago": 36.9,
-        "breadth_21_rising": false,
-        "overheated": false,
-        "n_stocks": 179,
-        "low_sample": false
-      }
-    },
-    {
-      "sector": "Oil, Gas & Consumable Fuels",
-      "n_stocks_total": 50,
-      "breadth": {
-        "available": true,
-        "pct_above_10ma": 17.8,
-        "pct_above_10ma_week_ago": 26.7,
-        "breadth_rising": false,
-        "pct_above_21ma": 17.8,
-        "pct_above_21ma_week_ago": 24.4,
-        "breadth_21_rising": false,
-        "overheated": false,
-        "n_stocks": 45,
-        "low_sample": false
-      }
-    },
-    {
-      "sector": "Utilities",
-      "n_stocks_total": 21,
-      "breadth": {
-        "available": true,
-        "pct_above_10ma": 16.7,
-        "pct_above_10ma_week_ago": 8.3,
-        "breadth_rising": true,
-        "pct_above_21ma": 16.7,
-        "pct_above_21ma_week_ago": 16.7,
-        "breadth_21_rising": false,
-        "overheated": false,
-        "n_stocks": 12,
+        "n_stocks": 150,
         "low_sample": false
       }
     },
@@ -246,9 +310,9 @@
       "breadth": {
         "available": true,
         "pct_above_10ma": 16.0,
-        "pct_above_10ma_week_ago": 32.0,
+        "pct_above_10ma_week_ago": 24.0,
         "breadth_rising": false,
-        "pct_above_21ma": 4.0,
+        "pct_above_21ma": 8.0,
         "pct_above_21ma_week_ago": 28.0,
         "breadth_21_rising": false,
         "overheated": false,
@@ -257,83 +321,19 @@
       }
     },
     {
-      "sector": "Textiles",
-      "n_stocks_total": 177,
+      "sector": "Diversified",
+      "n_stocks_total": 7,
       "breadth": {
         "available": true,
-        "pct_above_10ma": 16.0,
-        "pct_above_10ma_week_ago": 45.3,
+        "pct_above_10ma": 14.3,
+        "pct_above_10ma_week_ago": 42.9,
         "breadth_rising": false,
-        "pct_above_21ma": 25.3,
-        "pct_above_21ma_week_ago": 46.0,
+        "pct_above_21ma": 28.6,
+        "pct_above_21ma_week_ago": 42.9,
         "breadth_21_rising": false,
         "overheated": false,
-        "n_stocks": 150,
-        "low_sample": false
-      }
-    },
-    {
-      "sector": "Forest Materials",
-      "n_stocks_total": 30,
-      "breadth": {
-        "available": true,
-        "pct_above_10ma": 15.4,
-        "pct_above_10ma_week_ago": 23.1,
-        "breadth_rising": false,
-        "pct_above_21ma": 7.7,
-        "pct_above_21ma_week_ago": 11.5,
-        "breadth_21_rising": false,
-        "overheated": false,
-        "n_stocks": 26,
-        "low_sample": false
-      }
-    },
-    {
-      "sector": "Construction",
-      "n_stocks_total": 130,
-      "breadth": {
-        "available": true,
-        "pct_above_10ma": 14.7,
-        "pct_above_10ma_week_ago": 25.3,
-        "breadth_rising": false,
-        "pct_above_21ma": 17.9,
-        "pct_above_21ma_week_ago": 23.2,
-        "breadth_21_rising": false,
-        "overheated": false,
-        "n_stocks": 95,
-        "low_sample": false
-      }
-    },
-    {
-      "sector": "Media, Entertainment & Publication",
-      "n_stocks_total": 82,
-      "breadth": {
-        "available": true,
-        "pct_above_10ma": 14.0,
-        "pct_above_10ma_week_ago": 22.8,
-        "breadth_rising": false,
-        "pct_above_21ma": 15.8,
-        "pct_above_21ma_week_ago": 26.3,
-        "breadth_21_rising": false,
-        "overheated": false,
-        "n_stocks": 57,
-        "low_sample": false
-      }
-    },
-    {
-      "sector": "Financial Services",
-      "n_stocks_total": 305,
-      "breadth": {
-        "available": true,
-        "pct_above_10ma": 13.9,
-        "pct_above_10ma_week_ago": 28.1,
-        "breadth_rising": false,
-        "pct_above_21ma": 15.9,
-        "pct_above_21ma_week_ago": 29.2,
-        "breadth_21_rising": false,
-        "overheated": false,
-        "n_stocks": 295,
-        "low_sample": false
+        "n_stocks": 7,
+        "low_sample": true
       }
     },
     {
@@ -342,10 +342,10 @@
       "breadth": {
         "available": true,
         "pct_above_10ma": 7.7,
-        "pct_above_10ma_week_ago": 28.2,
+        "pct_above_10ma_week_ago": 25.6,
         "breadth_rising": false,
         "pct_above_21ma": 7.7,
-        "pct_above_21ma_week_ago": 28.2,
+        "pct_above_21ma_week_ago": 23.1,
         "breadth_21_rising": false,
         "overheated": false,
         "n_stocks": 39,
