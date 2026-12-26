@@ -13,7 +13,7 @@ NSE quirks handled here:
 NOTE: NSE occasionally renames/moves these files. If a sector's constituent
 list starts 404ing, check config.py -> SECTORS and update the filename.
 """
-import csv
+import os
 import io
 import time
 import datetime as dt
@@ -291,46 +291,20 @@ def update_nifty500_industries():
           f"(coarse -- same scheme as sector widening, not finer)")
 
 
+IPO_DATES_FILE = "docs/data/ipo_dates.csv"   # committed by the daily workflow
+IPO_MAX_LISTING_GAP_DAYS = 30
+
+
 def update_listing_dates():
-    """Populates basic_industry_map.listing_date from NSE's own public IPO
-    record (api/public-past-issues) -- for the Scanner's 'listed in the
-    last N months' filter.
+    """Saves genuine IPO listing dates from NSE's public IPO record to
+    IPO_DATES_FILE, for the Scanner's 'listed within last N months' filter.
 
-    THIRD AND FINAL reversal on the source, this time backed by hard
-    evidence rather than a preference:
+    A record counts only if the stock listed within 30 days of the IPO
+    closing. For SME stocks that moved to the main board, NSE puts the
+    migration date in listingDate, years after ipoEndDate.
 
-    EQUITY_L.csv's "DATE OF LISTING" (v1 and v3) was abandoned for good --
-    hand-inspecting the actual database showed 145 symbols sharing the
-    exact date 2026-08-17 and 101 sharing 2026-04-20 (58% of all "recent"
-    listings on just two dates), including companies like Goodyear India,
-    Novartis India, and Andrew Yule & Co (150+ years old). This is NSE
-    doing some kind of bulk metadata refresh on that file and stamping
-    the refresh date into "DATE OF LISTING" for a large fraction of
-    long-established companies -- not a filtering problem, a fundamental
-    reliability problem with that field. No SERIES filter fixes this.
-
-    public-past-issues, by contrast, was hand-verified clean: every date
-    in it traces to a real ipoStartDate/ipoEndDate/issuePrice subscription
-    window. Its only known limitations: doesn't carry demerger-created
-    listings (TMCV, VAML, etc. -- they never do a subscription, so they
-    correctly don't appear here) and has some coverage gaps for specific
-    mainboard IPOs (confirmed absent: Tata Capital's actual equity
-    listing). Both accepted as known trade-offs for a source that's
-    actually trustworthy on dates, which EQUITY_L.csv is not.
-
-    EQ/BE/SME confirmed (debug_ipo_types.py, full type breakdown of all
-    1429 records) as the genuine-equity types -- SME is the majority
-    (766 records) and was originally missed. IV/RR (InvIT/REIT units)
-    and the ~25 DEBT/NCD-adjacent codes are deliberately excluded.
-
-    Confirmed live: the homepage priming request 403s but this specific
-    endpoint returns 200 anyway -- unlike quote-equity, which stayed
-    hard-blocked even through a real browser. No session priming here.
-
-    Resolves NSE's ticker reuse (e.g. an unrelated 2017 company and a
-    real Nov 2025 IPO both traded as "BETA") by keeping whichever listing
-    is most recent per symbol, rather than whatever order the API
-    happens to return them in."""
+    New rows are merged into the saved file, so a failed or partial
+    response never removes dates saved earlier."""
     print("Refreshing listing dates from NSE's public IPO record...")
     session = requests.Session()
     session.headers.update({
@@ -339,129 +313,36 @@ def update_listing_dates():
         "Referer": "https://www.nseindia.com/market-data/all-upcoming-issues-ipo",
     })
     try:
-        r = session.get("https://www.nseindia.com/api/public-past-issues", timeout=20)
-    except Exception as e:
-        print(f"  [warn] request failed: {e}")
-        return
-    if r.status_code != 200:
-        print(f"  [warn] public-past-issues not reachable ({r.status_code}) -- "
-              f"leaving existing listing_date data untouched.")
-        return
-    try:
+        r = session.get("https://www.nseindia.com/api/public-past-issues", timeout=30)
+        r.raise_for_status()
         records = r.json()
-    except ValueError as e:
-        print(f"  [warn] couldn't parse response as JSON: {e}")
+    except (requests.RequestException, ValueError) as e:
+        print(f"  [warn] IPO record not read, keeping saved dates: {e}")
         return
 
-    EQUITY_SECURITY_TYPES = {"EQ", "BE", "SME"}
-
-    best_by_symbol = {}
-    skipped_non_equity = 0
+    fresh = {}
     for rec in records:
         symbol = (rec.get("symbol") or "").strip()
-        raw_date = rec.get("listingDate")
-        if not symbol or not raw_date or raw_date == "-":
-            continue  # "-" = not yet listed (still in the upcoming/open window)
-        if rec.get("securityType") not in EQUITY_SECURITY_TYPES:
-            skipped_non_equity += 1
+        if not symbol or rec.get("securityType") not in {"EQ", "BE", "SME"}:
             continue
-        parsed = pd.to_datetime(raw_date, dayfirst=True, errors="coerce")
-        if pd.isna(parsed):
+        end = pd.to_datetime(rec.get("ipoEndDate"), format="%d-%b-%Y", errors="coerce")
+        listed = pd.to_datetime(rec.get("listingDate"), format="%d-%b-%Y", errors="coerce")
+        if pd.isna(end) or pd.isna(listed):
             continue
-        if symbol not in best_by_symbol or parsed > best_by_symbol[symbol][0]:
-            best_by_symbol[symbol] = (parsed, parsed.date().isoformat())
-
-    rows = [(symbol, iso_date) for symbol, (_, iso_date) in best_by_symbol.items()]
-    print(f"  ({skipped_non_equity} non-equity records skipped)")
-
-    if not rows:
-        print("  [warn] parsed zero valid IPO listing dates -- not touching "
-              "existing data, something's likely wrong with the response shape.")
-        return
-
-    with get_conn() as conn:
-        # Clear first -- a symbol previously marked via the EQUITY_L.csv
-        # pass needs a clean slate too, or its stale (possibly bulk-
-        # placeholder) date would linger untouched.
-        conn.execute("UPDATE basic_industry_map SET listing_date = NULL")
-        # basic_industry is NOT NULL on this table -- a symbol that
-        # classify_via_screener.py hasn't classified yet doesn't have a
-        # row here at all, and inserting listing_date alone for it would
-        # violate that constraint. Skip those for now; this function
-        # re-runs daily, so they pick up their listing_date automatically
-        # once classified -- no separate backfill needed.
-        known_symbols = {row[0] for row in conn.execute("SELECT symbol FROM basic_industry_map").fetchall()}
-        rows = [row for row in rows if row[0] in known_symbols]
-        if not rows:
-            print("  [warn] none of the parsed IPO symbols are classified yet -- "
-                  "listing_date cleared for everyone, nothing to repopulate this run.")
-            return
-        conn.executemany(
-            "UPDATE basic_industry_map SET listing_date = ? WHERE symbol = ?",
-            [(listing_date, symbol) for symbol, listing_date in rows],
-        )
-    print(f"  {len(rows)} symbols with a genuine IPO listing date "
-          f"({len(records) - len(rows)} skipped -- not yet listed, unclassified, or unparseable)")
-
-
-def _parse_symbol_changes(text):
-    """new symbol -> latest change date. Columns: name, old, new, date."""
-    out = {}
-    for row in csv.reader(io.StringIO(text)):
-        if len(row) < 4:
+        if not 0 <= (listed - end).days <= IPO_MAX_LISTING_GAP_DAYS:
             continue
-        d = pd.to_datetime(row[3].strip(), format="%d-%b-%Y", errors="coerce")
-        new = row[2].strip()
-        if new and not pd.isna(d):
-            out[new] = max(d.date().isoformat(), out.get(new, ""))
-    return out
+        iso = listed.date().isoformat()
+        if iso > fresh.get(symbol, ""):
+            fresh[symbol] = iso
 
-
-def _parse_equity_list(text):
-    """symbol -> NSE's "DATE OF LISTING" (only used to reject a guess)."""
-    out = {}
-    for row in csv.DictReader(io.StringIO(text), skipinitialspace=True):
-        row = {(k or "").strip(): (v or "").strip() for k, v in row.items()}
-        d = pd.to_datetime(row.get("DATE OF LISTING"), format="%d-%b-%Y", errors="coerce")
-        if row.get("SYMBOL") and not pd.isna(d):
-            out[row["SYMBOL"]] = d.date().isoformat()
-    return out
-
-
-NSE_REFERENCE_FILES = {
-    # kind: (url, parser, fewest rows we accept as a complete file)
-    "symbol_change": ("https://archives.nseindia.com/content/equities/symbolchange.csv",
-                      _parse_symbol_changes, 100),
-    "equity_list": ("https://archives.nseindia.com/content/equities/EQUITY_L.csv",
-                    _parse_equity_list, 1000),
-}
-
-
-def update_nse_reference():
-    """Saves NSE's symbol-change and equity lists. A failed or short
-    download keeps the previous copy and never stops the run."""
-    failed = []
-    session = make_session()
-    for kind, (url, parse, min_rows) in NSE_REFERENCE_FILES.items():
-        try:
-            r = session.get(url, timeout=30)
-            r.raise_for_status()
-            data = parse(r.content.decode("utf-8", errors="replace"))
-            if len(data) < min_rows:
-                raise ValueError(f"only {len(data)} usable rows")
-            with get_conn() as conn:
-                conn.execute("CREATE TABLE IF NOT EXISTS nse_reference "
-                             "(kind TEXT, symbol TEXT, date TEXT, PRIMARY KEY (kind, symbol))")
-                conn.execute("DELETE FROM nse_reference WHERE kind = ?", (kind,))
-                conn.executemany("INSERT INTO nse_reference VALUES (?, ?, ?)",
-                                 [(kind, s, d) for s, d in data.items()])
-            print(f"  {kind}: {len(data)} symbols saved")
-        except Exception as e:
-            print(f"  [warn] {kind} not refreshed, keeping last copy: {e}")
-            failed.append(kind)
-    if failed:
-        with open("nse_ref_warning.txt", "w") as f:
-            f.write(", ".join(failed))
+    saved = {}
+    if os.path.exists(IPO_DATES_FILE):
+        old = pd.read_csv(IPO_DATES_FILE, dtype=str, keep_default_na=False)
+        saved = dict(zip(old["symbol"], old["listing_date"]))
+    saved.update(fresh)
+    os.makedirs(os.path.dirname(IPO_DATES_FILE), exist_ok=True)
+    pd.DataFrame(sorted(saved.items()), columns=["symbol", "listing_date"]).to_csv(IPO_DATES_FILE, index=False)
+    print(f"  {len(records)} records read, {len(fresh)} genuine IPOs, {len(saved)} saved")
 
 
 def update_index_prices():
@@ -753,7 +634,6 @@ def run_daily_update(refetch_days: int = 0):
     if not has_basic_industry:
         update_nifty500_industries()
     update_listing_dates()
-    update_nse_reference()
     update_index_prices()
     update_stock_prices(refetch_days=refetch_days)
     update_circuit_bands()
