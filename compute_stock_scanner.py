@@ -16,6 +16,7 @@ already use for their group-level RS Ratings, so a stock's number here is
 directly comparable to how it contributes to its sector's/industry's own
 RS Rating.
 """
+import re
 import pandas as pd
 from db import get_conn
 from scoring import ema_block, universe_raw_rs_scores, rs_ratings_from_raw, pct_return, active_symbols
@@ -54,10 +55,12 @@ def _adr_pct(high_s: pd.Series, low_s: pd.Series, days: int = 20) -> float | Non
 
 def _avg_turnover_cr(close_s: pd.Series, vol_s: pd.Series, days: int = 30) -> float | None:
     """Average daily (price x volume) over the trailing N days, in crores --
-    ChartsMaze's liquidity filter equivalent."""
+    ChartsMaze's liquidity filter equivalent. A stock with fewer than N
+    days of history is averaged over the days it has, so new listings
+    aren't dropped by the turnover filter."""
     joined = pd.concat([close_s, vol_s], axis=1, join="inner").dropna()
     joined.columns = ["close", "volume"]
-    if len(joined) < days:
+    if joined.empty:
         return None
     recent = joined.tail(days)
     turnover = (recent["close"] * recent["volume"]).mean()
@@ -83,6 +86,25 @@ def get_symbol_metadata(conn) -> dict:
     return {r[0]: {"name": r[1] or r[0], "basic_industry": r[2], "sector": r[3], "shares_outstanding": r[4], "listing_date": r[5]} for r in rows}
 
 
+def infer_listing_dates(df: pd.DataFrame) -> dict:
+    """symbol -> first traded date, for symbols that first appear well
+    after our price history begins. Fallback for when NSE's IPO record
+    has no date (used only for classified stocks, so ETFs stay out).
+    Rights entitlements and not_ipo.csv symbols are skipped.
+    A renamed symbol also looks new here -- add it to not_ipo.csv."""
+    try:
+        excluded = set(pd.read_csv("not_ipo.csv")["symbol"])
+    except FileNotFoundError:
+        excluded = set()
+    first_seen = df.groupby("symbol")["date"].min()
+    cutoff = df["date"].min() + pd.Timedelta(days=15)
+    return {
+        sym: d.date().isoformat()
+        for sym, d in first_seen[first_seen > cutoff].items()
+        if sym not in excluded and not re.search(r"-RE\d*$", sym)
+    }
+
+
 def get_circuit_bands(conn) -> dict:
     """symbol -> assigned circuit band (2/5/10/20), from NSE's own daily
     price-bands file (see fetch_data.py's update_circuit_bands). A
@@ -101,6 +123,7 @@ def compute_all() -> list[dict]:
         if df.empty:
             return []
         df["date"] = pd.to_datetime(df["date"])
+        inferred_dates = infer_listing_dates(df)  # before the active filter
 
         # Drop stale symbols (delisted/suspended/renamed -- NSE just stops
         # including them in the daily bhavcopy, leaving their last real
@@ -152,7 +175,7 @@ def compute_all() -> list[dict]:
                 "name": info.get("name", symbol),
                 "basic_industry": info.get("basic_industry"),
                 "sector": info.get("sector"),
-                "listing_date": info.get("listing_date"),
+                "listing_date": info.get("listing_date") or (inferred_dates.get(symbol) if info.get("sector") else None),
                 "market_cap_cr": market_cap_cr,
                 "close": last_close,
                 "last_date": g["date"].iloc[-1].date().isoformat(),
