@@ -208,6 +208,14 @@ jobs:
         if: steps.gate.outputs.proceed == 'true'
         run: python fetch_data.py
 
+      - name: Warn if NSE reference lists failed
+        if: steps.gate.outputs.proceed == 'true' && hashFiles('nse_ref_warning.txt') != ''
+        continue-on-error: true
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${{ secrets.TG_BOT_TOKEN }}/sendMessage" \
+            -d chat_id=${{ secrets.TG_CHAT_ID }} \
+            -d text="Sector strength: could not refresh $(cat nse_ref_warning.txt), using last saved copy"
+
       # If fetch_data.py stored no new trading day (holiday, or NSE not
       # published), skip apply/export/commit/"updated" message so nothing
       # on the site is recomputed against an unchanged data date.

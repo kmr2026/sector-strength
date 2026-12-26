@@ -13,6 +13,7 @@ NSE quirks handled here:
 NOTE: NSE occasionally renames/moves these files. If a sector's constituent
 list starts 404ing, check config.py -> SECTORS and update the filename.
 """
+import csv
 import io
 import time
 import datetime as dt
@@ -403,6 +404,66 @@ def update_listing_dates():
           f"({len(records) - len(rows)} skipped -- not yet listed, unclassified, or unparseable)")
 
 
+def _parse_symbol_changes(text):
+    """new symbol -> latest change date. Columns: name, old, new, date."""
+    out = {}
+    for row in csv.reader(io.StringIO(text)):
+        if len(row) < 4:
+            continue
+        d = pd.to_datetime(row[3].strip(), format="%d-%b-%Y", errors="coerce")
+        new = row[2].strip()
+        if new and not pd.isna(d):
+            out[new] = max(d.date().isoformat(), out.get(new, ""))
+    return out
+
+
+def _parse_equity_list(text):
+    """symbol -> NSE's "DATE OF LISTING" (only used to reject a guess)."""
+    out = {}
+    for row in csv.DictReader(io.StringIO(text), skipinitialspace=True):
+        row = {(k or "").strip(): (v or "").strip() for k, v in row.items()}
+        d = pd.to_datetime(row.get("DATE OF LISTING"), format="%d-%b-%Y", errors="coerce")
+        if row.get("SYMBOL") and not pd.isna(d):
+            out[row["SYMBOL"]] = d.date().isoformat()
+    return out
+
+
+NSE_REFERENCE_FILES = {
+    # kind: (url, parser, fewest rows we accept as a complete file)
+    "symbol_change": ("https://archives.nseindia.com/content/equities/symbolchange.csv",
+                      _parse_symbol_changes, 100),
+    "equity_list": ("https://archives.nseindia.com/content/equities/EQUITY_L.csv",
+                    _parse_equity_list, 1000),
+}
+
+
+def update_nse_reference():
+    """Saves NSE's symbol-change and equity lists. A failed or short
+    download keeps the previous copy and never stops the run."""
+    failed = []
+    session = make_session()
+    for kind, (url, parse, min_rows) in NSE_REFERENCE_FILES.items():
+        try:
+            r = session.get(url, timeout=30)
+            r.raise_for_status()
+            data = parse(r.content.decode("utf-8", errors="replace"))
+            if len(data) < min_rows:
+                raise ValueError(f"only {len(data)} usable rows")
+            with get_conn() as conn:
+                conn.execute("CREATE TABLE IF NOT EXISTS nse_reference "
+                             "(kind TEXT, symbol TEXT, date TEXT, PRIMARY KEY (kind, symbol))")
+                conn.execute("DELETE FROM nse_reference WHERE kind = ?", (kind,))
+                conn.executemany("INSERT INTO nse_reference VALUES (?, ?, ?)",
+                                 [(kind, s, d) for s, d in data.items()])
+            print(f"  {kind}: {len(data)} symbols saved")
+        except Exception as e:
+            print(f"  [warn] {kind} not refreshed, keeping last copy: {e}")
+            failed.append(kind)
+    if failed:
+        with open("nse_ref_warning.txt", "w") as f:
+            f.write(", ".join(failed))
+
+
 def update_index_prices():
     print(f"Fetching index history ({INDEX_HISTORY_DAYS} days)...")
     session = make_session()
@@ -692,6 +753,7 @@ def run_daily_update(refetch_days: int = 0):
     if not has_basic_industry:
         update_nifty500_industries()
     update_listing_dates()
+    update_nse_reference()
     update_index_prices()
     update_stock_prices(refetch_days=refetch_days)
     update_circuit_bands()

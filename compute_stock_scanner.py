@@ -86,12 +86,32 @@ def get_symbol_metadata(conn) -> dict:
     return {r[0]: {"name": r[1] or r[0], "basic_industry": r[2], "sector": r[3], "shares_outstanding": r[4], "listing_date": r[5]} for r in rows}
 
 
-def infer_listing_dates(df: pd.DataFrame) -> dict:
+def get_nse_reference(conn) -> dict:
+    """{kind: {symbol: date}} -- empty if never downloaded."""
+    ref = {"symbol_change": {}, "equity_list": {}}
+    exists = conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'nse_reference'").fetchone()
+    if exists:
+        for kind, symbol, date in conn.execute("SELECT kind, symbol, date FROM nse_reference").fetchall():
+            ref.setdefault(kind, {})[symbol] = date
+    return ref
+
+
+def _is_old_company(symbol: str, first_seen, ref: dict) -> bool:
+    month = pd.Timedelta(days=30)
+    renamed = ref.get("symbol_change", {}).get(symbol)
+    if renamed and pd.Timestamp(renamed) >= first_seen - month:
+        return True
+    listed = ref.get("equity_list", {}).get(symbol)
+    return bool(listed) and pd.Timestamp(listed) < first_seen - month
+
+
+def infer_listing_dates(df: pd.DataFrame, ref: dict | None = None) -> dict:
     """symbol -> first traded date, for symbols that first appear well
     after our price history begins. Fallback for when NSE's IPO record
     has no date (used only for classified stocks, so ETFs stay out).
     Rights entitlements and not_ipo.csv symbols are skipped.
-    A renamed symbol also looks new here -- add it to not_ipo.csv."""
+    Renamed and older companies are rejected using NSE's own lists;
+    not_ipo.csv is a manual override for anything those miss."""
     try:
         excluded = set(pd.read_csv("not_ipo.csv")["symbol"])
     except FileNotFoundError:
@@ -102,6 +122,7 @@ def infer_listing_dates(df: pd.DataFrame) -> dict:
         sym: d.date().isoformat()
         for sym, d in first_seen[first_seen > cutoff].items()
         if sym not in excluded and not re.search(r"-RE\d*$", sym)
+        and not _is_old_company(sym, d, ref or {})
     }
 
 
@@ -123,7 +144,7 @@ def compute_all() -> list[dict]:
         if df.empty:
             return []
         df["date"] = pd.to_datetime(df["date"])
-        inferred_dates = infer_listing_dates(df)  # before the active filter
+        inferred_dates = infer_listing_dates(df, get_nse_reference(conn))  # before the active filter
 
         # Drop stale symbols (delisted/suspended/renamed -- NSE just stops
         # including them in the daily bhavcopy, leaving their last real
